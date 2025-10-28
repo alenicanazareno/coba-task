@@ -20,6 +20,7 @@ function DashboardPage() {
   const [sortDir, setSortDir] = useState('desc');
 
   const fetchTasks = async () => {
+    setIsLoading(true);
     setError('');
     try {
       const params = {};
@@ -44,16 +45,7 @@ function DashboardPage() {
   };
 
   useEffect(() => {
-    setIsLoading(true);
-    fetchTasks();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    // Re-fetch only if not initial loading
-    if (!isLoading) {
-       fetchTasks();
-    }
+     fetchTasks();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filterStatus, sortBy, sortDir]);
 
@@ -92,7 +84,7 @@ function DashboardPage() {
       }
       setShowForm(false);
       setEditingTask(null);
-      await fetchTasks(); // Fetch ulang setelah submit
+      await fetchTasks(); 
     } catch (submitError) {
       console.error('Error saving task:', submitError);
        return Promise.reject(submitError);
@@ -105,7 +97,7 @@ function DashboardPage() {
     if (!window.confirm('Are you sure you want to delete this task?')) return;
     try {
       await deleteTask(taskId);
-      await fetchTasks(); // Fetch ulang setelah delete
+      await fetchTasks(); 
     } catch (deleteError) {
       console.error('Error deleting task:', deleteError);
       if (deleteError.response && deleteError.response.status === 401) {
@@ -181,7 +173,7 @@ function DashboardPage() {
             <select
               id="filterStatus"
               value={filterStatus}
-              onChange={(e) => { setIsLoading(true); setFilterStatus(e.target.value); }}
+              onChange={(e) => { setFilterStatus(e.target.value); }}
               className="p-2 border border-gray-300 dark:border-slate-600 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-slate-100"
             >
               <option value="">All Statuses</option>
@@ -195,7 +187,6 @@ function DashboardPage() {
             <span className="mr-2 text-sm font-medium text-gray-700 dark:text-slate-300">Sort by:</span>
             <button
               onClick={() => {
-                setIsLoading(true);
                 if (sortBy === 'deadline') { setSortDir(sortDir === 'asc' ? 'desc' : 'asc'); }
                 else { setSortBy('deadline'); setSortDir('asc'); }
               }}
@@ -208,8 +199,8 @@ function DashboardPage() {
               Deadline {sortBy === 'deadline' ? (sortDir === 'asc' ? <FiArrowUp className="inline ml-1 h-3 w-3"/> : <FiArrowDown className="inline ml-1 h-3 w-3"/>) : ''}
             </button>
              <button
+              // --- PERBAIKAN 6: Hapus setIsLoading dari onClick ---
               onClick={() => {
-                setIsLoading(true);
                 if (sortBy === 'created_at') { setSortDir(sortDir === 'asc' ? 'desc' : 'asc'); }
                 else { setSortBy('created_at'); setSortDir('desc'); }
               }}
@@ -242,7 +233,7 @@ function DashboardPage() {
                         <p className="text-sm text-gray-600 dark:text-slate-400 truncate mt-1">{task.description || ''}</p>
                       </div>
                       <div className="ml-4 flex-shrink-0 flex items-center space-x-4">
-                         <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full whitespace-nowrap ${getStatusColor(task.status)}`}>
+                         <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full whitespace-n"owrap ${getStatusColor(task.status)}`}>
                             {task.status}
                           </span>
                           {task.deadline && (
